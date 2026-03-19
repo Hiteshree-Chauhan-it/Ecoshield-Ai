@@ -1,0 +1,510 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SMOOTH THEME TRANSITIONS — everything except SVG internals
+───────────────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  transition:
+    background-color 0.28s ease,
+    border-color     0.28s ease,
+    color            0.22s ease,
+    box-shadow       0.28s ease;
+}
+/* Prevent transition on transforms / opacity so animations still work */
+svg *, path, circle, rect, line, polyline, ellipse {
+  transition: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BASE
+───────────────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  background: var(--bg-primary);
+  color:       var(--text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SCROLLBAR
+───────────────────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar             { width: 5px; height: 5px; }
+::-webkit-scrollbar-track       { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb       { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-accent); }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   CARD
+───────────────────────────────────────────────────────────────────────────── */
+.card {
+  background:    var(--bg-card);
+  border:        1px solid var(--border-card);
+  border-radius: 16px;
+  box-shadow:    var(--shadow-card);
+  overflow:      hidden;
+  position:      relative;
+  color:         var(--text-primary);
+}
+.card:hover {
+  background:   var(--bg-card-hover);
+  box-shadow:   var(--shadow-glow);
+  border-color: var(--border-strong);
+}
+
+/* noise overlay */
+.noise-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; opacity: 0.35; z-index: 0;
+}
+
+/* grid pattern */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   TYPOGRAPHY
+───────────────────────────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-heading);
+  font-family: 'Syne', sans-serif;
+}
+
+p, li, span, td, th {
+  color: var(--text-primary);
+}
+
+.label {
+  font-family:    'DM Mono', monospace;
+  font-size:      11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color:          var(--text-label);   /* uses --text-label which is high-contrast in both modes */
+}
+
+/* Force text colors via utility classes */
+.t-primary   { color: var(--text-primary)   !important; }
+.t-secondary { color: var(--text-secondary) !important; }
+.t-muted     { color: var(--text-muted)     !important; }
+.t-faint     { color: var(--text-faint)     !important; }
+.t-accent    { color: var(--text-accent)    !important; }
+.t-heading   { color: var(--text-heading)   !important; }
+.t-mono      { color: var(--mono-text)      !important; }
+
+/* Light mode explicit overrides for any inline style="color:#xyz" that slips through */
+[data-theme="light"] .force-readable {
+  color: var(--text-primary) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MONOSPACE / CODE ELEMENTS
+   DM Mono appears in many places — needs explicit color in light mode
+───────────────────────────────────────────────────────────────────────────── */
+.font-mono,
+[style*="DM Mono"],
+[style*="monospace"] {
+  color: var(--mono-text);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SCORE BAR
+───────────────────────────────────────────────────────────────────────────── */
+.score-bar {
+  height:        6px;
+  border-radius: 4px;
+  background:    var(--bg-score-bar);
+  overflow:      hidden;
+}
+.score-bar-fill {
+  height:        100%;
+  border-radius: 4px;
+  transition:    width 0.7s ease-out, background-color 0.3s;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BADGES
+───────────────────────────────────────────────────────────────────────────── */
+.badge {
+  display:       inline-flex;
+  align-items:   center;
+  gap:           4px;
+  padding:       3px 9px;
+  border-radius: 6px;
+  font-family:   'DM Mono', monospace;
+  font-size:     11px;
+  font-weight:   500;
+}
+
+.badge-green {
+  background: rgba(16,185,129,0.12);
+  color:      var(--risk-green);
+  border:     1px solid rgba(16,185,129,0.30);
+}
+.badge-yellow {
+  background: rgba(245,158,11,0.12);
+  color:      var(--risk-yellow);
+  border:     1px solid rgba(245,158,11,0.30);
+}
+.badge-red {
+  background: rgba(244,63,94,0.12);
+  color:      var(--risk-red);
+  border:     1px solid rgba(244,63,94,0.30);
+}
+.badge-sky {
+  background: rgba(56,189,248,0.12);
+  color:      #0369a1;
+  border:     1px solid rgba(56,189,248,0.30);
+}
+[data-theme="dark"] .badge-sky { color: #38bdf8; }
+
+.badge-slate {
+  background:  var(--bg-tag);
+  color:       var(--tag-text);
+  border:      1px solid var(--border-default);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   BUTTONS
+───────────────────────────────────────────────────────────────────────────── */
+.btn-primary {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             8px;
+  padding:         11px 24px;
+  border-radius:   10px;
+  border:          none;
+  background:      var(--text-accent);
+  color:           #ffffff;
+  font-family:     'Syne', sans-serif;
+  font-weight:     700;
+  font-size:       14px;
+  cursor:          pointer;
+  letter-spacing:  0.01em;
+}
+[data-theme="light"] .btn-primary { color: #ffffff; }
+
+.btn-primary:hover:not(:disabled) { opacity: 0.87; }
+.btn-primary:disabled              { opacity: 0.40; cursor: not-allowed; }
+
+.btn-ghost {
+  display:       inline-flex;
+  align-items:   center;
+  gap:           6px;
+  padding:       8px 18px;
+  border-radius: 10px;
+  border:        1px solid var(--border-default);
+  background:    transparent;
+  color:         var(--text-muted);
+  font-family:   'DM Sans', sans-serif;
+  font-weight:   500;
+  font-size:     13px;
+  cursor:        pointer;
+}
+.btn-ghost:hover {
+  border-color: var(--border-strong);
+  color:        var(--text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   UPLOAD DROP ZONE
+───────────────────────────────────────────────────────────────────────────── */
+.drop-zone {
+  background:    var(--bg-upload-zone);
+  border:        2px dashed var(--border-input);
+  border-radius: 12px;
+}
+.drop-zone:hover, .drop-zone.dragging {
+  border-color: var(--text-accent);
+  background:   var(--bg-tag);
+}
+.drop-zone.has-file {
+  border-color: var(--border-strong);
+  background:   var(--bg-tag);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   FEATURE PILLS (idle hero)
+───────────────────────────────────────────────────────────────────────────── */
+.feature-pill {
+  padding:       5px 12px;
+  border-radius: 6px;
+  font-family:   'DM Mono', monospace;
+  font-size:     11px;
+  color:         var(--text-faint);
+  background:    var(--bg-pill);
+  border:        1px solid var(--border-default);
+}
+[data-theme="light"] .feature-pill {
+  color:      var(--text-muted);    /* darker in light mode */
+  background: rgba(5,150,105,0.07);
+  border:     1px solid rgba(5,150,105,0.25);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   PIPELINE STATUS STAGES
+───────────────────────────────────────────────────────────────────────────── */
+.stage-ok {
+  background:    rgba(16,185,129,0.06);
+  border:        1px solid rgba(16,185,129,0.20);
+  border-radius: 10px;
+}
+[data-theme="light"] .stage-ok {
+  background: rgba(5,150,105,0.08);
+  border:     1px solid rgba(5,150,105,0.28);
+}
+
+.stage-fail {
+  background:    rgba(244,63,94,0.06);
+  border:        1px solid rgba(244,63,94,0.20);
+  border-radius: 10px;
+}
+.stage-pending {
+  background:    var(--bg-tertiary);
+  border:        1px solid var(--border-default);
+  border-radius: 10px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MODAL
+───────────────────────────────────────────────────────────────────────────── */
+.modal-bg {
+  position:        fixed; inset: 0; z-index: 50;
+  background:      var(--bg-overlay);
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  padding:         20px;
+  backdrop-filter: blur(4px);
+}
+.modal-box {
+  background:    var(--bg-modal);
+  border:        1px solid var(--border-strong);
+  border-radius: 18px;
+  box-shadow:    var(--shadow-glow);
+  width:         100%; max-height: 90vh; overflow-y: auto;
+  padding:       28px; position: relative;
+  color:         var(--text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DEVELOPER CARDS
+───────────────────────────────────────────────────────────────────────────── */
+.dev-card {
+  background:     var(--bg-dev-card);
+  border:         1.5px solid var(--border-strong);
+  border-radius:  14px;
+  padding:        22px;
+  display:        flex;
+  flex-direction: column;
+  gap:            14px;
+  color:          var(--text-primary);
+}
+.dev-card:hover {
+  border-color: var(--text-accent);
+  box-shadow:   0 0 28px rgba(16,185,129,0.14);
+}
+.dev-card p {
+  color: var(--text-muted);
+}
+[data-theme="light"] .dev-card p {
+  color: var(--text-muted);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   ESG TABLE ROWS
+───────────────────────────────────────────────────────────────────────────── */
+.esg-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  color:   var(--text-primary);
+}
+.esg-row:hover {
+  background: var(--bg-tag);
+}
+.esg-category-header {
+  width: 100%; display: flex; align-items: center;
+  justify-content: space-between;
+  padding:    10px 16px;
+  background: var(--bg-tertiary);
+  cursor:     pointer;
+  color:      var(--text-secondary);
+  font-weight: 500;
+}
+.esg-category-header:hover {
+  background: var(--bg-secondary);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RECOMMENDATION CARDS
+───────────────────────────────────────────────────────────────────────────── */
+.rec-card {
+  display:       flex; align-items: flex-start; gap: 12px;
+  padding:       12px; border-radius: 12px;
+  background:    var(--bg-tertiary);
+  border:        1px solid var(--border-default);
+  color:         var(--text-primary);
+}
+.rec-card p, .rec-card span {
+  color: var(--text-muted);
+}
+[data-theme="light"] .rec-card p,
+[data-theme="light"] .rec-card span {
+  color: var(--text-muted);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   TRAFFIC LIGHT COMPONENT
+───────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] .traffic-explanation {
+  color: var(--text-muted) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   METRIC CARD FACTOR ROWS
+───────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] .factor-note {
+  color: var(--text-muted) !important;
+}
+[data-theme="light"] .factor-name {
+  color: var(--text-secondary) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RECHARTS (RiskBreakdown radar chart)
+   Recharts sets SVG text fill inline — we can't override via CSS variables
+   but we can target the data-theme selector
+───────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] .recharts-polar-angle-axis-tick text,
+[data-theme="light"] .recharts-cartesian-axis-tick text,
+[data-theme="light"] .recharts-legend-item-text {
+  fill: var(--text-muted) !important;
+}
+[data-theme="light"] .recharts-polar-grid-concentric path,
+[data-theme="light"] .recharts-polar-grid-angle line {
+  stroke: var(--border-default) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   INPUTS & SELECTS
+───────────────────────────────────────────────────────────────────────────── */
+input, select, textarea {
+  background:  var(--bg-input);
+  color:       var(--text-primary);
+  border:      1px solid var(--border-input);
+  border-radius: 8px;
+  padding:     8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size:   13px;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   DIVIDERS
+───────────────────────────────────────────────────────────────────────────── */
+hr, .divider {
+  border: none;
+  border-top: 1px solid var(--border-default);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   LIGHT MODE — catch-all overrides for any component still using inline
+   color values that weren't updated (safety net)
+───────────────────────────────────────────────────────────────────────────── */
+
+/* Any element whose inline style sets a very light color — override it */
+[data-theme="light"] [style*="color: #64748b"],
+[data-theme="light"] [style*="color:#64748b"] {
+  color: var(--text-faint) !important;
+}
+[data-theme="light"] [style*="color: #94a3b8"],
+[data-theme="light"] [style*="color:#94a3b8"] {
+  color: var(--text-muted) !important;
+}
+[data-theme="light"] [style*="color: #475569"],
+[data-theme="light"] [style*="color:#475569"] {
+  color: var(--text-faint) !important;
+}
+[data-theme="light"] [style*="color: #e2e8f0"],
+[data-theme="light"] [style*="color:#e2e8f0"] {
+  color: var(--text-secondary) !important;
+}
+[data-theme="light"] [style*="color: #cbd5e1"],
+[data-theme="light"] [style*="color:#cbd5e1"] {
+  color: var(--text-muted) !important;
+}
+[data-theme="light"] [style*="color: #334155"],
+[data-theme="light"] [style*="color:#334155"] {
+  color: var(--text-faint) !important;
+}
+[data-theme="light"] [style*="color: #1e293b"],
+[data-theme="light"] [style*="color:#1e293b"] {
+  color: var(--text-faint) !important;
+}
+[data-theme="light"] [style*="color: #fff"],
+[data-theme="light"] [style*="color: white"],
+[data-theme="light"] [style*="color:#fff"],
+[data-theme="light"] [style*="color:white"] {
+  /* Only override whites that are ON a light background,
+     NOT whites that are inside colored buttons/badges */
+  color: var(--text-primary) !important;
+}
+/* Preserve white text inside explicitly colored backgrounds */
+[data-theme="light"] [style*="background: #10b981"] [style*="color: #fff"],
+[data-theme="light"] [style*="background:#10b981"] [style*="color:#fff"],
+[data-theme="light"] [style*="background: #059669"] [style*="color: #fff"],
+[data-theme="light"] .btn-primary,
+[data-theme="light"] .btn-primary * {
+  color: #ffffff !important;
+}
+[data-theme="light"] [style*="background: var(--text-accent)"] {
+  color: #ffffff !important;
+}
+
+/* Light backgrounds that were set as very dark for dark mode */
+[data-theme="light"] [style*="background: rgba(6,9,18"],
+[data-theme="light"] [style*="background: #060912"],
+[data-theme="light"] [style*="background: #0b1120"],
+[data-theme="light"] [style*="background: rgba(11,17,32"],
+[data-theme="light"] [style*="background: rgba(4,18,10"] {
+  background: var(--bg-card) !important;
+  color:      var(--text-primary) !important;
+}
+
+/* Error / debug code block inside cards */
+[data-theme="light"] [style*="DM Mono"] {
+  color: var(--mono-text) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   KEYFRAME ANIMATIONS
+───────────────────────────────────────────────────────────────────────────── */
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp  { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.45} }
+@keyframes shimmer  { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+@keyframes glowGreen{ 0%,100%{box-shadow:0 0 20px rgba(16,185,129,0.3)} 50%{box-shadow:0 0 40px rgba(16,185,129,0.6)} }
+
+.animate-fade-in  { animation: fadeIn  0.45s ease forwards; }
+.animate-slide-up { animation: slideUp 0.40s ease forwards; }
+.animate-spin     { animation: spin    1s linear infinite; }
+.animate-pulse    { animation: pulse   1.5s ease-in-out infinite; }
